@@ -88,4 +88,4 @@ Microduck-RL/
 └── results/
 ```
 
-The requiremenst for this project are specified in `pyproject.toml`
+The requirements for this project are specified in `pyproject.toml`
