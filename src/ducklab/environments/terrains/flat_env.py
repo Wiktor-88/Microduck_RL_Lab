@@ -11,9 +11,7 @@ class FlatTerrainBuilder(TerrainBuilder):
             self,
             *,
             prim_path: str,
-            physics_material,
-            terrain_type: str = 'plane',
-            collision_group: int = -1
+            physics_material: ...
             ) -> TerrainImporterCfg:
         """
         All args are must call (besides terrain_type and collision_group):
@@ -31,9 +29,9 @@ class FlatTerrainBuilder(TerrainBuilder):
         """
 
         return TerrainImporterCfg(
-            collision_group = collision_group,
+            collision_group = -1,
             prim_path = prim_path,
-            terrain_type = terrain_type,
+            terrain_type = 'plane',
             physics_material = physics_material
             )
 
