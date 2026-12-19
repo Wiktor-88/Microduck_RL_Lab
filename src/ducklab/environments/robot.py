@@ -12,7 +12,7 @@ MICRODUCK_CFG = ArticulationCfg(
         usd_path=(f"{ISAACLAB_NUCLEUS_DIR}/Robots/PollenRobotics/"
                    "MicroDuck/microduck_allcollisions.usd")),
 
-    init_state=ArticulationCfg.InitialStateCfg(pos=(0.0, 0.0, 0.4),
+    init_state=ArticulationCfg.InitialStateCfg(pos=(0.0, 0.0, 0.125),
                                                joint_pos={".*": 0.0},
                                                joint_vel={".*": 0.0}),
 
