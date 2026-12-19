@@ -5,7 +5,7 @@ description = "Deep Reinforcement Learning framework for Microduck locomotion"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "isaaclab==3.0.0",
+    "isaaclab[isaacsim]==3.0.0",
     "numpy>=2",
     "torch==2.11.0",
 ]
@@ -13,6 +13,9 @@ dependencies = [
 [tool.uv]
 environments = ["sys_platform == 'win32'"]
 index-strategy = "unsafe-best-match"
+override-dependencies = [
+    "urllib3>=2.8.0",
+]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cu130" }
