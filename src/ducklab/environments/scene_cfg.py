@@ -9,7 +9,7 @@ import os
 from .robot import MICRODUCK_CFG
 from .terrains.flat_env import FlatTerrainBuilder
 
-presets: dict[str, RigidBodyMaterialBaseCfg] = {
+SURFACE: dict[str, RigidBodyMaterialBaseCfg] = {
     'normal': RigidBodyMaterialBaseCfg(static_friction=0.8, 
                                         dynamic_friction=0.6),
 
@@ -27,7 +27,7 @@ class MicroduckSceneCfg(InteractiveSceneCfg):
 
     terrain = FlatTerrainBuilder().build_cfg(
         prim_path="/World/ground",
-        physics_material=presets[os.getenv("SURFACE", "normal")])
+        physics_material=SURFACE[os.getenv("SURFACE", "normal")])
 
     robot = MICRODUCK_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
