@@ -5,3 +5,6 @@ env/
 
 #Pycache
 __pycache__/
+
+#Training results
+*.pt
