@@ -11,7 +11,9 @@ from .terrains.flat_env import FlatTerrainBuilder
 from dataclasses import dataclass
 from .terrains.base import TerrainBuilder
 from .terrains.mountains_env import MountainsTerrainBuilder
+from .scene_cfg import MicroduckSceneCfg, ACTIVE_WORLD
 
+# ustalanie parametrów dla 3 zmiennych: wyniosłość terenu (płaski/góry), podłoże(tzn. tarcie - normalne, lód), grawitacja (ziemska, niższa - marsowa):
 FLAT_TERRAIN      = FlatTerrainBuilder()
 MOUNTAINS_TERRAIN = MountainsTerrainBuilder()
 
@@ -36,7 +38,7 @@ class WorldCfg:
     surface: RigidBodyMaterialBaseCfg
     gravity: tuple[float, float, float]
 
-
+# słownik dostępnych światów (w razie dodawania nowych, łatwo poszerzyć, wystarczy uwzględnić dodatkowe parametry):
 WORLDS: dict[str, WorldCfg] = {
     "baseline":      WorldCfg(FLAT_TERRAIN,      NORMAL_MAT, EARTH_G),
     "ice":           WorldCfg(FLAT_TERRAIN,      ICE_MAT,    EARTH_G),
@@ -49,6 +51,7 @@ WORLDS: dict[str, WorldCfg] = {
 
 ACTIVE_WORLD = WORLDS[os.getenv("WORLD", "baseline")]
 
+#
 
 @configclass
 class MicroduckSceneCfg(InteractiveSceneCfg):
