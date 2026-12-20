@@ -9,28 +9,57 @@ import os
 from .robot import MICRODUCK_CFG
 from .terrains.flat_env import FlatTerrainBuilder
 
-SURFACE: dict[str, RigidBodyMaterialBaseCfg] = {
-    'normal': RigidBodyMaterialBaseCfg(static_friction=0.8, 
-                                        dynamic_friction=0.6),
+FLAT_TERRAIN      = FlatTerrainBuilder()
+MOUNTAINS_TERRAIN = MountainsTerrainBuilder()
 
-    'ice': PhysxRigidBodyMaterialCfg(static_friction=0.15, #Much smaller than was before
-                                    dynamic_friction=0.1, #As above, should be lower than static
-                                    friction_combine_mode='min', #Legs+ ground - strategy of combining those frictions on contact
-                                    restitution_combine_mode='min')
+NORMAL_MAT = RigidBodyMaterialBaseCfg(
+    static_friction=0.8,
+    dynamic_friction=0.6,
+)
+ICE_MAT = PhysxRigidBodyMaterialCfg(
+    static_friction=0.15,
+    dynamic_friction=0.1,
+    friction_combine_mode="min",
+    restitution_combine_mode="min",
+)
+
+EARTH_G = (0.0, 0.0, -9.81)
+MARS_G  = (0.0, 0.0, -3.72)
+
+
+@dataclass(frozen=True)
+class WorldCfg:
+    terrain: TerrainBuilder
+    surface: RigidBodyMaterialBaseCfg
+    gravity: tuple[float, float, float]
+
+
+WORLDS: dict[str, WorldCfg] = {
+    "baseline":      WorldCfg(FLAT_TERRAIN,      NORMAL_MAT, EARTH_G),
+    "ice":           WorldCfg(FLAT_TERRAIN,      ICE_MAT,    EARTH_G),
+    "mountains":     WorldCfg(MOUNTAINS_TERRAIN, NORMAL_MAT, EARTH_G),
+    "low_gravity":   WorldCfg(FLAT_TERRAIN,      NORMAL_MAT, MARS_G),
+    "ice_mountains": WorldCfg(MOUNTAINS_TERRAIN, ICE_MAT,    EARTH_G),
+    "mars":          WorldCfg(MOUNTAINS_TERRAIN, NORMAL_MAT, MARS_G),
+    "icy_mars":      WorldCfg(MOUNTAINS_TERRAIN, ICE_MAT,    MARS_G),
 }
 
-
+ACTIVE_WORLD = WORLDS[os.getenv("WORLD", "baseline")]
 
 
 @configclass
 class MicroduckSceneCfg(InteractiveSceneCfg):
-
-    terrain = FlatTerrainBuilder().build_cfg(
+    terrain = ACTIVE_WORLD.terrain.build_cfg(
         prim_path="/World/ground",
-        physics_material=SURFACE[os.getenv("SURFACE", "normal")])
+        physics_material=ACTIVE_WORLD.surface,
+    )
 
     robot = MICRODUCK_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
-    sky_light = AssetBaseCfg(prim_path="/World/skyLight",
-                             spawn=sim_utils.DomeLightCfg(intensity=750.0,
-                                                          color=(0.9, 0.9, 0.9)))
+    sky_light = AssetBaseCfg(
+        prim_path="/World/skyLight",
+        spawn=sim_utils.DomeLightCfg(
+            intensity=750.0,
+            color=(0.9, 0.9, 0.9),
+        ),
+    )
