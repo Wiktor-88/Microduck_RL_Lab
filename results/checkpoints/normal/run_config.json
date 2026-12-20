@@ -1,13 +1,13 @@
 {
-  "Time": "2026-12-20T15:19:41.512122+00:00",
+  "Time": "2026-12-20T17:01:41.452987+00:00",
   "git": {
-    "commit": "720f440",
-    "dirty": true
+    "commit": "220e308",
+    "dirty": false
   },
   "cli": {
     "surface": "normal",
-    "num_envs": 128,
-    "iterations": 200,
+    "num_envs": 4,
+    "iterations": 3,
     "episode_len": 15,
     "seed": 321,
     "livestream": 0,
@@ -48,7 +48,7 @@
     "checkpoint_dir": "results/checkpoints/normal"
   },
   "env": {
-    "num_envs": 128,
+    "num_envs": 4,
     "env_spacing": 2.0,
     "surface": "normal",
     "physics_material": {
