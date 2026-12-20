@@ -8,6 +8,9 @@ import os
 
 from .robot import MICRODUCK_CFG
 from .terrains.flat_env import FlatTerrainBuilder
+from dataclasses import dataclass
+from .terrains.base import TerrainBuilder
+from .terrains.mountains_env import MountainsTerrainBuilder
 
 FLAT_TERRAIN      = FlatTerrainBuilder()
 MOUNTAINS_TERRAIN = MountainsTerrainBuilder()
