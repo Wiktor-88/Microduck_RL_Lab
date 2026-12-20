@@ -8,3 +8,4 @@ __pycache__/
 
 #Training results
 *.pt
+!/models/microduck_normal_iter_00500.pt
