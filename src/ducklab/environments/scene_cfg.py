@@ -51,7 +51,7 @@ WORLDS: dict[str, WorldCfg] = {
 
 ACTIVE_WORLD = WORLDS[os.getenv("WORLD", "baseline")]
 
-#!! wybór świata przy odpalaniu skryptu (np. dla "icy_mars"):
+#!! wybór świata przy odpalaniu skryptu (np. dla "icy_mars") - niekoniecznie działa(!):
 #lokalnie(train): WORLD=icy_mars uv run scripts/train.py
 #lokalnie(test): WORLD=icy_mars uv run scripts/evaluate.py
 #eden/slurm(smoke): sbatch --export=ALL,WORLD=icy_mars scripts/slurm/smoke.sbatch
