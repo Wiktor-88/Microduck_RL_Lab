@@ -51,7 +51,6 @@ WORLDS: dict[str, WorldCfg] = {
 
 ACTIVE_WORLD = WORLDS[os.getenv("WORLD", "baseline")]
 
-#
 
 @configclass
 class MicroduckSceneCfg(InteractiveSceneCfg):
