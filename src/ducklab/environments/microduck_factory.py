@@ -1,4 +1,6 @@
 from __future__ import annotations
+from dataclasses import asdict
+from typing import Any
 
 import torch
 
@@ -25,11 +27,14 @@ class MicroduckEnv:
                 ) -> None:
 
         self.num_envs = num_envs
+        self.env_spacing = 2.0 #for saving env setting
 
         self.sim = SimulationContext(SIMULATION_CFG)
 
         scene_cfg = MicroduckSceneCfg(num_envs= num_envs, env_spacing=2.0)
         scene_cfg.terrain.physics_material = SURFACE[surface]
+        self.surface = surface #for saving env setting
+        self.surface_material = SURFACE[surface] #for saving env setting
 
         self.scene = InteractiveScene(scene_cfg)
 
@@ -57,6 +62,7 @@ class MicroduckEnv:
 
         self.episode_len_buf = torch.zeros(num_envs, device=self.device, dtype=torch.long)
         self.max_episode_len = int(episode_len / self.action_dt)
+        self.episode_len_s = episode_len 
 
         self.reward_cfg = reward_cfg or RewardCfg()
 
@@ -147,7 +153,7 @@ class MicroduckEnv:
         )
 
         """Ducks that have survived but episode has come to an end."""
-        truanced = (self.episode_len_buf >= self.max_episode_len) & (~terminated)
+        truncated = (self.episode_len_buf >= self.max_episode_len) & (~terminated)
 
         rewards = reward(
             lin_vel_b= d.root_lin_vel_b,
@@ -169,7 +175,7 @@ class MicroduckEnv:
 
 
         """Get ids of ducks that are finished (terminated or truncated)."""
-        done_ids = torch.nonzero(terminated | truanced, as_tuple=False).squeeze(-1)
+        done_ids = torch.nonzero(terminated | truncated, as_tuple=False).squeeze(-1)
 
         """There are ducks that have finished."""
         if done_ids.numel() > 0:
@@ -184,8 +190,47 @@ class MicroduckEnv:
             """We can reuse this since no env was reset."""
             next_obs = terminal_obs
 
-        info = {"final_obs": terminal_obs, "pos_x": pos_x}
+        info = {"final_observation": terminal_obs, "pos_x": pos_x}
 
-        return {"policy": next_obs}, rewards, terminated, truanced, info
+        return {"policy": next_obs}, rewards, terminated, truncated, info
+
+    def get_config(self) -> dict[str, Any]:
+        """
+        Get all info about env to navigate training configurations.
+        """
+
+        mat = self.surface_material
+        physics_material = {
+            k: float(val) if (val := getattr(mat, k, None)) is not None else None
+            for k in ("static_friction", "dynamic_friction", "restitution")
+        }
+
+        return {
+            "env": {
+                "num_envs": int(self.num_envs),
+                "env_spacing": float(self.env_spacing),
+                "surface": str(self.surface),
+                "physics_material": physics_material,
+                "gravity": [float(x) for x in self.sim.cfg.gravity],
+                "dt": float(self.dt),
+                "action_dt": float(self.action_dt),
+                "decimation": int(self.decimation),
+                "episode_len_s": float(self.episode_len_s),
+                "max_episode_len": int(self.max_episode_len),
+                "obs_dim": int(self.obs_dim),
+                "action_dim": int(self.action_dim),
+                "action_scale": float(self.action_scale),
+                "terminal_height": float(self.terminal_height),
+                "vel_cmd": [float(x) for x in self.vel_cmd[0].tolist()],
+                "default_root_pos": [
+                    float(x) for x in self.robot.data.default_root_state[0].tolist()
+                ],
+                "default_joint_pos": [
+                    float(x) for x in self.robot.data.default_joint_pos[0].tolist()
+                ],
+                "joint_names": list(self.robot.joint_names)
+            },
+            "reward": {k: float(v) for k,v in asdict(self.reward_cfg).items()}
+        }
 
 
