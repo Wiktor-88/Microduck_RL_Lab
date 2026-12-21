@@ -39,7 +39,7 @@ class PPOConfig:
     max_grad_norm: float = 1.0
     normalize_advantages: bool = True
     target_kl: float | None = 0.03
-    seed: int = 42
+    seed: int = 67
     device: str = "auto"
     save_interval: int = 50
     checkpoint_dir: str = "results/checkpoints"
